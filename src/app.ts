@@ -49,7 +49,7 @@ app.post('/notes', (req,res) =>{
 
     if(!title.trim() || !description.trim()){
         return res.status(400).json({
-            message: "Não é possível criar um anotação sem title ou description"
+            message: "Não é possível criar um anotação com title ou description vazias" 
         })
     }
     
@@ -58,4 +58,57 @@ app.post('/notes', (req,res) =>{
         message: "Anotação criada!"
     })
     proximoId++
+})
+
+app.put('/notes/:id', (req, res) =>{
+    const id = Number(req.params.id)
+
+    const note = notes.find((note) => note.id === id)
+
+    const {title, description} = req.body
+
+    if(!note){
+        return res.status(404).json({
+            message: "Produto não encontrado"
+        })
+    }
+
+    if(typeof title !== "string" || typeof description !== "string"){
+        return res.status(400).json({
+            message: "Title e Description tem que ser texto"
+        })
+    }
+
+    if(!title.trim() || !description.trim()){
+        return res.status(400).json({
+            message: "Não é possível atualizar uma anotação sem title e description"
+        })
+    }
+
+
+    note.description = description
+    note.title = title
+
+    res.status(200).json(note)
+
+})
+
+app.delete('/notes/:id', (req, res) =>{
+    const id = Number(req.params.id)
+    
+    const note = notes.find((note) => note.id === id)
+
+    const indiceNote = notes.findIndex((note) => note.id === id)
+
+    if(!note){
+        return res.status(404).json({
+            message: "Anotação não encontrada"
+        })
+    }
+
+    notes.splice(indiceNote, 1)
+
+    res.status(200).json({
+        messagem: "Anotação excluída com sucesso!"
+    })
 })
