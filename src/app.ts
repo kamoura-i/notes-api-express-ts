@@ -29,7 +29,7 @@ app.get('/notes/:id', (req,res) =>{
     const note = notes.find((note) => note.id === id)
     if(!note){
         return res.status(404).json({
-            message: "Produto não encontrado"
+            message: "Anotação não encontrada"
         })
     }
     res.json(note)
