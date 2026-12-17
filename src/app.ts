@@ -52,10 +52,10 @@ app.post('/notes', (req,res) =>{
             message: "Não é possível criar um anotação com title ou description vazias" 
         })
     }
-    
     notes.push(note)
-    res.status(202).json({
-        message: "Anotação criada!"
+    res.status(201).json({
+        message: "Anotação criada!",
+        note
     })
     proximoId++
 })
