@@ -1,12 +1,14 @@
-import { describe, it, expect } from "vitest"
+import { title } from 'node:process';
+import { describe, it, expect, beforeEach } from "vitest"
 import request from "supertest"
-import { app } from "../app.ts"
+import resetNotes, { app } from "../app.ts"
 import type {Note} from "../app.ts"
-import { title } from "node:process"
-import { exec } from "node:child_process"
+import { response } from "express"
+
 
 
 describe('Notes API', () => { 
+    beforeEach(resetNotes)
     it('Deve retornar todas as anotações cadastradas',  async () =>{
         const response = await request(app).get("/notes")
         expect(response.status).toBe(200)
@@ -44,6 +46,30 @@ describe('Notes API', () => {
             expect(errorResponse).toEqual({
                 message: 'Anotação não encontrada'
             })
+        })
+
+        it('deve criar uma anotação com sucesso', async() =>{
+            const noteTest = {title: "Teste", description: "Teste"}
+
+            const req = await request(app).post('/notes').send(noteTest)
+            expect(req.status).toBe(201)
+
+            const {message, note} = req.body
+
+            expect(note.title).toBe("Teste")
+            expect(note.description).toBe("Teste")
+            expect(note.id).toBe(4)
+            expect(message).toBe("Anotação criada!")
+
+            const response = await request(app).get('/notes/4')
+
+            let createNote = response.body
+
+            expect(createNote.title).toBe("Teste")
+            expect(createNote.description).toBe("Teste")
+            expect(createNote.id).toBe(4)
+
+        
         })
 
  })

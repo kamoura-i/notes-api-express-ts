@@ -17,6 +17,13 @@ let notes: Note[] = [
     {id: 3, title: 'Confissões', description: 'Um pecador arrependido de seus pecados' }
 ]
 
+const noteOriginal = notes.map((notes) => ({...notes}))
+
+export default function resetNotes(){
+    notes = noteOriginal.map((notes) => ({...notes}))
+    proximoId = 4
+}
+
 app.use(express.json())
 
 app.get('/notes', (req,res) =>{
