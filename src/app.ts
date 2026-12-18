@@ -56,7 +56,8 @@ app.post('/notes', (req,res) =>{
 
     if(!title.trim() || !description.trim()){
         return res.status(400).json({
-            message: "Não é possível criar um anotação com title ou description vazias" 
+            message: "Não é possível criar um anotação com title ou description vazias",
+            note
         })
     }
     notes.push(note)
