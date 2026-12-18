@@ -8,6 +8,8 @@ A Notes API é uma API HTTP para registrar e consultar anotações por meio de r
 
 - **Listagem e consulta por ID.** A API retorna a coleção de anotações ou busca um item pelo identificador informado na URL. Se a busca não encontrar um item, retorna `404`.
 - **Criação.** A API exige que `title` e `description` sejam strings com pelo menos um caractere diferente de espaço em branco. Se a validação falhar, retorna `400` com uma mensagem. Se passar, atribui um ID sequencial e insere a anotação na coleção.
+- **Atualização.** `PUT /notes/:id` substitui título e descrição após validação.
+- **Exclusão.** `DELETE /notes/:id` remove uma anotação existente.
 - **Armazenamento em memória.** O servidor inicia com três anotações de exemplo. As novas anotações ficam disponíveis durante a execução do processo. Ao reiniciar, a coleção volta aos dados iniciais.
 
 ## Tecnologias utilizadas
@@ -22,7 +24,7 @@ A Notes API é uma API HTTP para registrar e consultar anotações por meio de r
 
 ## Conceitos aplicados
 
-- **API REST orientada a recursos.** A coleção `/notes` e os itens `/notes/:id` têm URLs próprias. O método `GET` consulta dados e o `POST` cria uma anotação na coleção.
+- **API REST orientada a recursos.** A coleção `/notes` e os itens `/notes/:id` têm URLs próprias. Os métodos GET, POST, PUT e DELETE permitem consultar, criar, atualizar e excluir anotações.
 - **Tipagem e validação em tempo de execução.** A interface `Note` define a estrutura dos dados no código. O corpo recebido pela API é validado no manipulador de criação.
 - **Tratamento de erros com status HTTP.** Os manipuladores usam códigos distintos para indicar dados inválidos e anotações ausentes, com mensagens JSON para esses casos.
 
@@ -30,7 +32,9 @@ A Notes API é uma API HTTP para registrar e consultar anotações por meio de r
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/server.ts` | Configura o Express, mantém a coleção em memória, implementa as rotas e inicia o servidor na porta 3000. |
+| `src/server.ts` | Inicia o servidor na porta 3000. |
+| `src/app.ts` | Configura o Express, a coleção e as rotas. |
+| `src/testes/notes.test.ts` | Testes de listagem, consulta e criação com Vitest e Supertest. |
 | `package.json` | Define o projeto como módulo ES e declara dependências e scripts. |
 | `package-lock.json` | Registra as versões resolvidas das dependências. |
 | `tsconfig.json` | Define as opções de verificação e compilação do TypeScript, com modo estrito habilitado. |
@@ -46,6 +50,8 @@ URL base local `http://localhost:3000`.
 | `GET` | `/notes` | Lista as anotações disponíveis em memória. |
 | `GET` | `/notes/:id` | Busca uma anotação pelo ID. |
 | `POST` | `/notes` | Cria uma anotação a partir de um corpo JSON. |
+| `PUT` | `/notes/:id` | Atualiza título e descrição. |
+| `DELETE` | `/notes/:id` | Exclui uma anotação. |
 
 ### Listar anotações
 
@@ -78,7 +84,7 @@ Resposta `200 OK`.
 Uma consulta a um ID ausente, como `GET /notes/999` logo após iniciar o servidor, retorna `404 Not Found`.
 
 ```json
-{ "message": "Produto não encontrado" }
+{ "message": "Anotação não encontrada" }
 ```
 
 ### Criar uma anotação
@@ -93,10 +99,10 @@ Content-Type: application/json
 }
 ```
 
-A API insere a anotação durante a requisição e retorna `202 Accepted` com uma mensagem de confirmação.
+A API insere a anotação durante a requisição e retorna `201 Created` com uma mensagem de confirmação.
 
 ```json
-{ "message": "Anotação criada!" }
+{ "message": "Anotação criada!", "note": { "id": 4, "title": "Estudar HTTP", "description": "Revisar os status de resposta" } }
 ```
 
 | Exemplo de corpo inválido | Status | Campo `message` da resposta |
@@ -116,3 +122,11 @@ npm run dev
 ```
 
 A API usa a porta 3000 e o script reinicia o servidor quando os arquivos observados são alterados. O projeto roda com a configuração do repositório, sem variáveis de ambiente.
+
+## Testes automatizados
+
+```sh
+npm test
+```
+
+A suíte cobre listagem, consulta por ID, consulta inexistente e criação. O estado é restaurado antes de cada teste.
