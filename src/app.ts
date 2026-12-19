@@ -77,7 +77,7 @@ app.put('/notes/:id', (req, res) =>{
 
     if(!note){
         return res.status(404).json({
-            message: "Produto não encontrado"
+            message: "Anotação não encontrada"
         })
     }
 
@@ -117,6 +117,7 @@ app.delete('/notes/:id', (req, res) =>{
     notes.splice(indiceNote, 1)
 
     res.status(200).json({
-        messagem: "Anotação excluída com sucesso!"
+        message: "Anotação excluída com sucesso!"
     })
 })
+
